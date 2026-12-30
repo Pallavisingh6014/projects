@@ -1,6 +1,9 @@
+
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+
+import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
@@ -10,20 +13,35 @@ app.use(
     credentials: true,
   }),
 );
+
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
+// Health check
 app.get('/api/health', (req, res) => {
-  res.json({ success: true, message: 'LearnHub API is running' });
+  res.json({
+    success: true,
+    message: 'LearnHub API is running',
+  });
 });
 
+// Authentication routes
+app.use('/api/auth', authRoutes);
+
+// 404 handler
 app.use((req, res) => {
-  res.status(404).json({ success: false, message: 'Route not found' });
+  res.status(404).json({
+    success: false,
+    message: 'Route not found',
+  });
 });
 
+// Global error handler
 app.use((error, req, res, next) => {
   console.error(error);
+
   const status = error.status || 500;
+
   res.status(status).json({
     success: false,
     message: status < 500 ? error.message : 'Something went wrong',
